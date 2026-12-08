@@ -82,6 +82,8 @@ ran every new test against untouched master, where it fails. Independent AI revi
 triggers and a hint reaching knowledge-base agents; I verified and fixed each one. I can explain every line.
 
 ## Run it
-- Tests: `.venv/bin/python -m pytest -q tests/test_delivery_*.py tests/test_default_output_marks_turn.py`
+- Setup, once: `python3.10 -m venv .venv && .venv/bin/pip install -e '.[dev]'` (as Bolna's CI does).
+- Tests: `.venv/bin/python -m pytest -q tests/test_delivery_*.py tests/test_default_output_marks_turn.py`. They need no
+  keys or services; I checked them on a fresh clone with Python 3.10 and 3.12.
 - Audio: Kokoro (`docker run -d -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest`), `ollama serve` with
   `gemma4:e4b`, `DEEPGRAM_AUTH_TOKEN` in `.env`; then `RUNS=3 demo/run_all.sh` and `.venv/bin/python demo/compare.py`.

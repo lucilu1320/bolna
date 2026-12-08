@@ -1,0 +1,134 @@
+{
+  "scenario": "driving",
+  "label": "after",
+  "bolna": "/Users/spidey-geek/Downloads/bolna-default-free/bolna",
+  "turns": [
+    {
+      "caller": "02_driving.wav",
+      "started": 15.688,
+      "speech_end": 17.728,
+      "first_audio": 25.22
+    },
+    {
+      "caller": "03_routine.wav",
+      "started": 28.27,
+      "speech_end": 30.41,
+      "first_audio": 36.419
+    }
+  ],
+  "events": [
+    {
+      "t": 15.688,
+      "event": "caller_says",
+      "line": "02_driving.wav"
+    },
+    {
+      "t": 28.27,
+      "event": "caller_says",
+      "line": "03_routine.wav"
+    }
+  ],
+  "llm_chunks": [
+    {
+      "t": 20.583,
+      "sequence_id": 1,
+      "text": "Your EMI of 8,500 is due on the 15th.",
+      "delivery": "brisk"
+    },
+    {
+      "t": 33.863,
+      "sequence_id": 2,
+      "text": "The amount due is 8,500 rupees.",
+      "delivery": "brisk"
+    }
+  ],
+  "speech_requests": [
+    {
+      "t": 0.239,
+      "input": "Hello, this is Priya from QuickLoan, calling about your EMI of 8,500 rupees due on the 15th. Is now a good time to talk?",
+      "speed": 1.0,
+      "instructions": null
+    },
+    {
+      "t": 20.588,
+      "input": "Your EMI of 8,500 is due on the 15th.",
+      "speed": 1.25,
+      "instructions": null
+    },
+    {
+      "t": 33.865,
+      "input": "The amount due is 8,500 rupees.",
+      "speed": 1.25,
+      "instructions": null
+    }
+  ],
+  "history": [
+    {
+      "role": "system",
+      "content": "\n## Agent Prompt:\n\nYou are Priya, a repayment-reminder agent for QuickLoan, on a phone call with a customer about their EMI of 8,500 rupees due on the 15th. Speak the way a person talks on the phone: plain words, one to three short sentences per reply, no lists. If the customer is in difficulty, be understanding, do not push for payment in that reply, and offer to check whether the due date can be moved. If they are busy, keep it short. Never invent account details.\n\n## Call information:\n\n### Variables:\nagent_id is \"demo-agent\"\nexecution_id is \"23a1309a-6980-467e-b2e0-24e9215f25d1\"\n\n### Today Current Date and Time:\n Tuesday, December 08, 2026 at 10:25:05 AM local time in the America/Los_Angeles timezone. Use this information to ensure all time-related responses are accurate and contextually relevant based on the user's location.\n\n\n## Transcript:\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello, this is Priya from QuickLoan, calling about your EMI of 8,500 rupees due on the 15th. Is now a good time to talk?"
+    },
+    {
+      "role": "user",
+      "content": " i'm driving make it quick"
+    },
+    {
+      "role": "assistant",
+      "content": " Your EMI of 8,500 is due on the 15th."
+    },
+    {
+      "role": "user",
+      "content": " okay what's the amount"
+    },
+    {
+      "role": "assistant",
+      "content": " The amount due is 8,500 rupees."
+    }
+  ],
+  "transcript": [
+    {
+      "role": "system",
+      "content": "\n## Agent Prompt:\n\nYou are Priya, a repayment-reminder agent for QuickLoan, on a phone call with a customer about their EMI of 8,500 rupees due on the 15th. Speak the way a person talks on the phone: plain words, one to three short sentences per reply, no lists. If the customer is in difficulty, be understanding, do not push for payment in that reply, and offer to check whether the due date can be moved. If they are busy, keep it short. Never invent account details.\n\n## Call information:\n\n### Variables:\nagent_id is \"demo-agent\"\nexecution_id is \"23a1309a-6980-467e-b2e0-24e9215f25d1\"\n\n### Today Current Date and Time:\n Tuesday, December 08, 2026 at 10:25:05 AM local time in the America/Los_Angeles timezone. Use this information to ensure all time-related responses are accurate and contextually relevant based on the user's location.\n\n\n## Transcript:\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello, this is Priya from QuickLoan, calling about your EMI of 8,500 rupees due on the 15th. Is now a good time to talk?"
+    },
+    {
+      "role": "user",
+      "content": " i'm driving make it quick"
+    },
+    {
+      "role": "assistant",
+      "content": " Your EMI of 8,500 is due on the 15th."
+    },
+    {
+      "role": "user",
+      "content": " okay what's the amount"
+    },
+    {
+      "role": "assistant",
+      "content": "The amount due is 8,500 rupees."
+    }
+  ],
+  "bolna_user_bot_latencies": [
+    {
+      "sequence_id": 1,
+      "user_start_ms": 16196.09,
+      "user_end_ms": 18116.44,
+      "agent_start_ms": 25218.57,
+      "latency_ms": 7102.13
+    },
+    {
+      "sequence_id": 2,
+      "user_start_ms": 29036.2,
+      "user_end_ms": 30576.43,
+      "agent_start_ms": 36415.49,
+      "latency_ms": 5839.06
+    }
+  ],
+  "error": null
+}

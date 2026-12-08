@@ -43,22 +43,23 @@ def _last_end(pattern, text, start=0):
     return end
 
 
-def split_speakable(text):
+def split_speakable(text, sentence_pause_ms=SENTENCE_PAUSE_MS, clause_pause_ms=CLAUSE_PAUSE_MS):
     """(text to speak now, text to hold for the next piece, pause after the spoken part in ms).
 
     Speaks up to the last sentence end. Text with no sentence end waits for the rest of its sentence; once more
     than MAX_HELD_CHARACTERS would wait, it is spoken up to its last clause end, or whole when it has none.
+    A reply's delivery profile sets the pauses; where text is cut never depends on it.
     """
     sentence = _last_end(_SENTENCE_END, text)
     if len(text) - (sentence or 0) > MAX_HELD_CHARACTERS:
         clause = _last_end(_CLAUSE_END, text, sentence or 0)
         if clause is not None:
-            return text[:clause].rstrip(), text[clause:].strip(), CLAUSE_PAUSE_MS
+            return text[:clause].rstrip(), text[clause:].strip(), clause_pause_ms
         if sentence is None:
             return text, "", 0
     if sentence is None:
         return "", text, 0
-    return text[:sentence].rstrip(), text[sentence:].strip(), SENTENCE_PAUSE_MS
+    return text[:sentence].rstrip(), text[sentence:].strip(), sentence_pause_ms
 
 
 class PcmEdgeTrimmer:

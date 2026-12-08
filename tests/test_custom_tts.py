@@ -377,7 +377,7 @@ class TestPcmStreaming:
         synth = _streaming_tts(monkeypatch, [_A])
         gate = asyncio.Event()
 
-        async def stalled(text, tail_ms, pad_tail):
+        async def stalled(text, tail_ms, pad_tail, delivery=None):
             yield _PcmChunk(_A)
             if text == "hello":
                 await gate.wait()
@@ -398,7 +398,7 @@ class TestPcmStreaming:
         synth = _streaming_tts(monkeypatch, [_A])
         gate = asyncio.Event()
 
-        async def stalled(text, tail_ms, pad_tail):
+        async def stalled(text, tail_ms, pad_tail, delivery=None):
             yield _PcmChunk(_A)
             await gate.wait()
 
@@ -417,7 +417,7 @@ class TestPcmStreaming:
         synth = _streaming_tts(monkeypatch, [_A])
         gate = asyncio.Event()
 
-        async def stalled(text, tail_ms, pad_tail):
+        async def stalled(text, tail_ms, pad_tail, delivery=None):
             yield _PcmChunk(_A)
             try:
                 await gate.wait()
@@ -440,7 +440,7 @@ class TestPcmStreaming:
         synth = _streaming_tts(monkeypatch, [_A])
         gate = asyncio.Event()
 
-        async def stalled(text, tail_ms, pad_tail):
+        async def stalled(text, tail_ms, pad_tail, delivery=None):
             yield _PcmChunk(_A)
             if text == "hello":
                 await gate.wait()

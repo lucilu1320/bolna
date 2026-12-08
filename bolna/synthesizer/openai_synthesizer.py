@@ -12,8 +12,9 @@ from dotenv import load_dotenv
 from openai import DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT, AsyncOpenAI, DefaultAsyncHttpxClient
 
 from .base_synthesizer import BaseSynthesizer
-from .pcm_shaping import FINAL_TAIL_MS, PcmEdgeTrimmer, split_speakable
-from bolna.constants import OPENAI_TTS_SPEED_MAX, OPENAI_TTS_SPEED_MIN
+from .pcm_shaping import CLAUSE_PAUSE_MS, FINAL_TAIL_MS, SENTENCE_PAUSE_MS, PcmEdgeTrimmer, split_speakable
+from bolna.constants import OPENAI_TTS_INSTRUCTED_MODEL_PREFIXES, OPENAI_TTS_SPEED_MAX, OPENAI_TTS_SPEED_MIN
+from bolna.helpers.delivery import DELIVERY_META_KEY, PROFILES
 from bolna.helpers.function_calling_helpers import SSRFError, guarded_transport, validate_outbound_url
 from bolna.helpers.logger_config import configure_logger
 from bolna.helpers.utils import (
@@ -179,10 +180,16 @@ class OPENAISynthesizer(BaseSynthesizer):
         if meta_info.get("end_of_llm_stream"):
             self._timed_turn_key = None
 
-    def _request_extras(self):
-        if self.language is None:
-            return self.extra_body
-        return {**(self.extra_body or {}), "language": self.language}
+    def _request_extras(self, delivery=None):
+        extras = self.extra_body if self.language is None else {**(self.extra_body or {}), "language": self.language}
+        if delivery is None or not (self.model or "").startswith(OPENAI_TTS_INSTRUCTED_MODEL_PREFIXES):
+            return extras
+        return {**(extras or {}), "instructions": delivery.instructions}
+
+    def _request_speed(self, delivery=None):
+        if delivery is None:
+            return self.speed
+        return min(OPENAI_TTS_SPEED_MAX, max(OPENAI_TTS_SPEED_MIN, self.speed * delivery.speed_factor))
 
     async def set_target_language(self, language):
         if self.platform_endpoint and language:
@@ -199,14 +206,15 @@ class OPENAISynthesizer(BaseSynthesizer):
             raise SSRFError(f"Custom TTS endpoint rejected: {reason}") from None
         self._endpoint_checked = True
 
-    def _speech_request(self, text, response_format):
+    def _speech_request(self, text, response_format, delivery=None):
+        """The request body; a reply's delivery profile sets its pace and, where the model takes them, instructions."""
         return {
             "model": self.model,
             "voice": self.voice,
             "response_format": response_format,
             "input": text,
-            "speed": self.speed,
-            "extra_body": self._request_extras(),
+            "speed": self._request_speed(delivery),
+            "extra_body": self._request_extras(delivery),
         }
 
     async def _generate_http(self, text, response_format="mp3"):
@@ -273,14 +281,14 @@ class OPENAISynthesizer(BaseSynthesizer):
         audio = self.pcm_resampler.process(data) if data else b""
         return pcm_to_ulaw(audio) if self.use_mulaw and audio else audio
 
-    async def _stream_pcm(self, text, tail_ms, pad_tail):
+    async def _stream_pcm(self, text, tail_ms, pad_tail, delivery=None):
         """One request as _PcmChunks, the last closing it with tail_ms of silence after the speech, padded to it when
         pad_tail."""
         await self._check_endpoint()
         # Silence inside the speech passes on as it arrives, up to the tail's length; only the excess waits.
         trimmer = PcmEdgeTrimmer(self.pcm_sample_rate, pass_ms=tail_ms)
         async with self.async_client.audio.speech.with_streaming_response.create(
-            **self._speech_request(text, "pcm")
+            **self._speech_request(text, "pcm", delivery)
         ) as response:
             async for chunk in response.iter_bytes():
                 audio = self._convert_pcm_chunk(trimmer.feed(chunk))
@@ -368,8 +376,14 @@ class OPENAISynthesizer(BaseSynthesizer):
                 continue
 
             text = f"{self._held_text} {text or ''}".strip()
+            # The reply's delivery profile, if any: it rides every piece of the turn, so a cut never loses it.
+            delivery = PROFILES.get(meta_info.get(DELIVERY_META_KEY))
+            sentence_pause_ms = delivery.sentence_pause_ms if delivery else SENTENCE_PAUSE_MS
+            clause_pause_ms = delivery.clause_pause_ms if delivery else CLAUSE_PAUSE_MS
             # A piece that stops mid-sentence would be rendered as a sentence of its own; its end waits for the rest.
-            text, self._held_text, pause_ms = (text, "", FINAL_TAIL_MS) if final else split_speakable(text)
+            text, self._held_text, pause_ms = (
+                (text, "", FINAL_TAIL_MS) if final else split_speakable(text, sentence_pause_ms, clause_pause_ms)
+            )
 
             meta_info["format"] = "mulaw" if self.use_mulaw else "pcm"
             meta_info["text"] = text
@@ -389,7 +403,9 @@ class OPENAISynthesizer(BaseSynthesizer):
                     return None if self.should_synthesize_response(sequence_id) else _StreamStop.RETIRED
 
                 try:
-                    async with aclosing(self._stream_pcm(text, pause_ms, pad_tail=not final)) as stream:
+                    async with aclosing(
+                        self._stream_pcm(text, pause_ms, pad_tail=not final, delivery=delivery)
+                    ) as stream:
                         # Checked before every read too: a barge-in while this loop sat at its yield cancelled none.
                         while (outcome := stopped()) is None:
                             try:

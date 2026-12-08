@@ -453,6 +453,8 @@ DEEPGRAM_AURA_2_SPEED_MAX = 1.5
 
 OPENAI_TTS_SPEED_MIN = 0.25
 OPENAI_TTS_SPEED_MAX = 4.0
+# Speech models that take voice `instructions`; tts-1 and tts-1-hd ignore them, other servers may reject the field.
+OPENAI_TTS_INSTRUCTED_MODEL_PREFIXES = ("gpt-4o-mini-tts",)
 
 RIME_TIME_SCALE_FACTOR_MIN = 0.4
 RIME_TIME_SCALE_FACTOR_MAX = 2.5

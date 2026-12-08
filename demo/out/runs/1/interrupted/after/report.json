@@ -1,0 +1,204 @@
+{
+  "scenario": "interrupted",
+  "label": "after",
+  "bolna": "/Users/spidey-geek/Downloads/bolna-default-free/bolna",
+  "turns": [
+    {
+      "caller": "01_loan_distress.wav",
+      "started": 14.572,
+      "speech_end": 17.872,
+      "first_audio": 23.796
+    },
+    {
+      "caller": "05_barge_in_long.wav",
+      "started": 26.808,
+      "speech_end": 29.648,
+      "first_audio": 35.364
+    }
+  ],
+  "events": [
+    {
+      "t": 14.572,
+      "event": "caller_says",
+      "line": "01_loan_distress.wav"
+    },
+    {
+      "t": 26.805,
+      "event": "barge_in_starts"
+    },
+    {
+      "t": 26.808,
+      "event": "caller_says",
+      "line": "05_barge_in_long.wav"
+    },
+    {
+      "t": 29.347,
+      "event": "clear",
+      "unplayed_ms": 430,
+      "playing": true
+    }
+  ],
+  "llm_chunks": [
+    {
+      "t": 20.377,
+      "sequence_id": 1,
+      "text": "I am sorry to hear about your job loss.",
+      "delivery": "gentle"
+    },
+    {
+      "t": 20.586,
+      "sequence_id": 1,
+      "text": "We understand things can be tough right",
+      "delivery": "gentle"
+    },
+    {
+      "t": 20.819,
+      "sequence_id": 1,
+      "text": "now. Can I check if we can move your",
+      "delivery": "gentle"
+    },
+    {
+      "t": 20.994,
+      "sequence_id": 1,
+      "text": "due date for you?",
+      "delivery": "gentle"
+    },
+    {
+      "t": 32.415,
+      "sequence_id": 2,
+      "text": "The EMI amount is 8,500 rupees. I",
+      "delivery": null
+    },
+    {
+      "t": 32.653,
+      "sequence_id": 2,
+      "text": "understand you are having difficulty",
+      "delivery": null
+    },
+    {
+      "t": 33.009,
+      "sequence_id": 2,
+      "text": "right now. Can I check if we can move",
+      "delivery": null
+    },
+    {
+      "t": 33.2,
+      "sequence_id": 2,
+      "text": "your due date?",
+      "delivery": null
+    }
+  ],
+  "speech_requests": [
+    {
+      "t": 0.256,
+      "input": "Hello, this is Priya from QuickLoan, calling about your EMI of 8,500 rupees due on the 15th. Is now a good time to talk?",
+      "speed": 1.0,
+      "instructions": null
+    },
+    {
+      "t": 20.382,
+      "input": "I am sorry to hear about your job loss.",
+      "speed": 0.82,
+      "instructions": null
+    },
+    {
+      "t": 23.823,
+      "input": "We understand things can be tough right now.",
+      "speed": 0.82,
+      "instructions": null
+    },
+    {
+      "t": 26.933,
+      "input": "Can I check if we can move your due date for you?",
+      "speed": 0.82,
+      "instructions": null
+    },
+    {
+      "t": 32.417,
+      "input": "The EMI amount is 8,500 rupees.",
+      "speed": 1.0,
+      "instructions": null
+    },
+    {
+      "t": 35.406,
+      "input": "I understand you are having difficulty right now.",
+      "speed": 1.0,
+      "instructions": null
+    },
+    {
+      "t": 37.976,
+      "input": "Can I check if we can move your due date?",
+      "speed": 1.0,
+      "instructions": null
+    }
+  ],
+  "history": [
+    {
+      "role": "system",
+      "content": "\n## Agent Prompt:\n\nYou are Priya, a repayment-reminder agent for QuickLoan, on a phone call with a customer about their EMI of 8,500 rupees due on the 15th. Speak the way a person talks on the phone: plain words, one to three short sentences per reply, no lists. If the customer is in difficulty, be understanding, do not push for payment in that reply, and offer to check whether the due date can be moved. If they are busy, keep it short. Never invent account details.\n\n## Call information:\n\n### Variables:\nagent_id is \"demo-agent\"\nexecution_id is \"3c9237c4-9f93-463b-83d6-94c3f05b6a28\"\n\n### Today Current Date and Time:\n Tuesday, December 08, 2026 at 10:27:45 AM local time in the America/Los_Angeles timezone. Use this information to ensure all time-related responses are accurate and contextually relevant based on the user's location.\n\n\n## Transcript:\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello, this is Priya from QuickLoan, calling about your EMI of 8,500 rupees due on the 15th. Is now a good time to talk?"
+    },
+    {
+      "role": "user",
+      "content": " i lost my job last month i can't pay this week"
+    },
+    {
+      "role": "assistant",
+      "content": "I am sorry to hear about your job loss."
+    },
+    {
+      "role": "user",
+      "content": " we'll wait sorry okay what's the amount"
+    },
+    {
+      "role": "assistant",
+      "content": " The EMI amount is 8,500 rupees. I understand you are having difficulty right now. Can I check if we can move your due date?"
+    }
+  ],
+  "transcript": [
+    {
+      "role": "system",
+      "content": "\n## Agent Prompt:\n\nYou are Priya, a repayment-reminder agent for QuickLoan, on a phone call with a customer about their EMI of 8,500 rupees due on the 15th. Speak the way a person talks on the phone: plain words, one to three short sentences per reply, no lists. If the customer is in difficulty, be understanding, do not push for payment in that reply, and offer to check whether the due date can be moved. If they are busy, keep it short. Never invent account details.\n\n## Call information:\n\n### Variables:\nagent_id is \"demo-agent\"\nexecution_id is \"3c9237c4-9f93-463b-83d6-94c3f05b6a28\"\n\n### Today Current Date and Time:\n Tuesday, December 08, 2026 at 10:27:45 AM local time in the America/Los_Angeles timezone. Use this information to ensure all time-related responses are accurate and contextually relevant based on the user's location.\n\n\n## Transcript:\n"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello, this is Priya from QuickLoan, calling about your EMI of 8,500 rupees due on the 15th. Is now a good time to talk?"
+    },
+    {
+      "role": "user",
+      "content": " i lost my job last month i can't pay this week"
+    },
+    {
+      "role": "assistant",
+      "content": "I am sorry to hear about your job loss."
+    },
+    {
+      "role": "user",
+      "content": " we'll wait sorry okay what's the amount"
+    },
+    {
+      "role": "assistant",
+      "content": "The EMI amount is 8,500 rupees. I understand you are having difficulty right now. Can I check if we can move your due date?"
+    }
+  ],
+  "bolna_user_bot_latencies": [
+    {
+      "sequence_id": 1,
+      "user_start_ms": 15079.3,
+      "user_end_ms": 18229.62,
+      "agent_start_ms": 23793.91,
+      "latency_ms": 5564.29
+    },
+    {
+      "sequence_id": 2,
+      "user_start_ms": 27148.29,
+      "user_end_ms": 29779.32,
+      "agent_start_ms": 35363.07,
+      "latency_ms": 5583.76
+    }
+  ],
+  "error": null
+}

@@ -171,6 +171,7 @@ from ..helpers.mark_event_meta_data import MarkEventMetaData, PlaybackChunk
 from ..helpers.tts_audio_monitor import TtsAudioMonitor
 from ..helpers.tts_clips import clip_pieces, load_fixed_line_clip, recall_clip, render_clip, wire_seconds
 from ..helpers.tts_response_cache import Capture, TtsResponseCache
+from ..helpers.delivery import DELIVERY_META_KEY, pick_delivery, with_delivery_hint
 from ..helpers.observable_variable import ObservableVariable
 from bolna.models import S2SConfig, WebSearchConfig, tts_render_settings
 from bolna.helpers.web_search import SEARCH_UNAVAILABLE, run_web_search
@@ -442,6 +443,8 @@ class TaskManager(BaseManager):
         self._response_captures = {}
         self._synth_pushed_sequences = set()
         self._replayed_reply_keys = set()
+        # The delivery profile of the last reply (helpers/delivery.py); brisk carries over to the next turn.
+        self.last_delivery = None
         # Characters played from stored audio instead of being synthesized: billed, but not rendered.
         self.synthesizer_cached_characters = 0
         # Per component, the (provider, model) pairs the caller has seen failing; a call with a fallback for one
@@ -4818,9 +4821,18 @@ class TaskManager(BaseManager):
         meta_info["detected_language"] = self.language
 
         llm_messages = with_prompt_transcript(messages) if self.prompt_transcript_due() else messages
+        # Simple LLM agents only, like the transcript: graph and knowledge-base agents search and route on the
+        # caller's last turn as given, so a hint there would be searched too.
+        delivery = meta_info.get(DELIVERY_META_KEY)
+        if (
+            delivery
+            and (self.task_config.get("tools_config", {}).get("llm_agent") or {}).get("agent_type", "simple_llm_agent")
+            == "simple_llm_agent"
+        ):
+            llm_messages = with_delivery_hint(llm_messages, delivery)
 
         try:
-            # The transcript goes to the LLM only: `messages` is written back into history below.
+            # The transcript and the delivery hint go to the LLM only: `messages` is written back into history below.
             async for llm_message in self.tools["llm_agent"].generate(
                 llm_messages, synthesize=synthesize, meta_info=meta_info
             ):
@@ -6217,6 +6229,12 @@ class TaskManager(BaseManager):
     def kickoff_llm_generation(self, transcriber_message, meta_info):
         """Start the LLM turn for a final transcript (immediate path and settle-window path)."""
         logger.info(f"Running llm Tasks")
+        # How the reply should sound, from the caller's words alone: decided before the LLM starts, so the first
+        # word waits on nothing new. Set before the package copies meta_info, so every piece of the reply carries it.
+        self.last_delivery = pick_delivery(transcriber_message, self.last_delivery)
+        if self.last_delivery:
+            meta_info[DELIVERY_META_KEY] = self.last_delivery
+            logger.info(f"Reply delivery for sequence_id {meta_info.get('sequence_id')}: {self.last_delivery}")
         transcriber_package = create_ws_data_packet(transcriber_message, meta_info)
 
         # Cancel any existing LLM task to prevent orphaned concurrent responses
@@ -8310,6 +8328,9 @@ class TaskManager(BaseManager):
         first_push = sequence_id not in self._synth_pushed_sequences
         self._synth_pushed_sequences.add(sequence_id)
         if not first_push or sequence_id in (None, -1) or meta_info.get("message_category"):
+            return None
+        # A clip is stored per line and voice, not per delivery: a gentle rendering must never replay on a plain turn.
+        if meta_info.get(DELIVERY_META_KEY):
             return None
         if not meta_info.get("end_of_llm_stream") or not text or not text.strip():
             return None

@@ -47,6 +47,8 @@ answer because the brief asks for one.
 ## What I tried, what failed, what I changed
 - I tried `<break/>` tags in the LLM text and dropped them. Replies stream in pieces cut at spaces, so a tag could be
   split in half and spoken aloud.
+- I left out the brief's pause before the first word: it would delay the reply, and the caller already waits a few
+  seconds for the LLM. The pauses go between sentences instead.
 - Brisk as pace alone kept every filler sentence, just spoken faster. So brisk now also asks for a short answer, which
   brought the trade-off above.
 - I measured the speeds rather than guessing them. At 1.12, brisk changed OpenAI's voice less than it varies between
@@ -62,6 +64,8 @@ answer because the brief asks for one.
 ## Still unsolved, and what I'd do with more time
 - Brisk's later first sound on Kokoro. Kokoro's server only splits text at sentence ends, so no setting fixes it. The
   fix is a streaming voice, or Kokoro on a GPU (not measured).
+- Kokoro takes no tone instructions, so gentle is slower but not softer; on OpenAI's voice the instructions made it
+  softer too.
 - Moments that start from the agent: good or bad news, ₹1,24,500 read as words, IDs read in groups.
 - The cues are keywords, so they miss indirect distress and ignore how the caller sounds. And asking for "one short
   sentence" could squeeze out a second new fact.
